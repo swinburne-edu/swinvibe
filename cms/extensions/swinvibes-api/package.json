@@ -1,0 +1,13 @@
+{
+  "name": "directus-extension-swinvibes-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SWIN VIBES endpoints: /swinvibes/issues/:id/readiness, /swinvibes/issues/:id/reorder, /swinvibes/preview/*",
+  "directus:extension": {
+    "type": "endpoint",
+    "path": "index.js",
+    "source": "index.js",
+    "host": "^11.0.0"
+  }
+}

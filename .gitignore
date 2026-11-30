@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+
+# secrets & local config (never commit)
+.env
+.env.*
+!.env.example
+
+# runtime data
+cms/uploads/*
+!cms/uploads/.gitkeep
+*.log
+
+# agent / tool local state
+.codegraph/
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

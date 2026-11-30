@@ -1,0 +1,17 @@
+{
+  "name": "directus-extension-swinvibes-issue-builder",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SWIN VIBES module: drag-and-drop page board for an issue, readiness check, preview, status actions",
+  "directus:extension": {
+    "type": "module",
+    "path": "dist/index.js",
+    "source": "src/index.js",
+    "host": "^11.0.0"
+  },
+  "scripts": {
+    "build": "directus-extension build",
+    "dev": "directus-extension build -w --no-minify"
+  }
+}

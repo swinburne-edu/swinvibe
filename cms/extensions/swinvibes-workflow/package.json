@@ -1,0 +1,13 @@
+{
+  "name": "directus-extension-swinvibes-workflow",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SWIN VIBES editorial workflow: status transitions, auto fields, scheduled publishing, notifications, guards",
+  "directus:extension": {
+    "type": "hook",
+    "path": "index.js",
+    "source": "index.js",
+    "host": "^11.0.0"
+  }
+}

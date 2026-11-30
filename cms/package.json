@@ -1,0 +1,30 @@
+{
+  "name": "swinvibes-cms",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SWIN VIBES CMS (Directus 11 + MySQL 8.4)",
+  "scripts": {
+    "bootstrap": "directus bootstrap",
+    "start": "directus start",
+    "schema:snapshot": "directus schema snapshot --yes ./schema/snapshot.yaml",
+    "schema:apply": "directus schema apply --yes ./schema/snapshot.yaml",
+    "setup:schema": "node scripts/setup-schema.mjs",
+    "seed:sample": "node scripts/seed-sample.mjs",
+    "setup:access": "node scripts/setup-access.mjs",
+    "setup:i18n": "node scripts/setup-i18n.mjs",
+    "test:access": "node scripts/test-access.mjs",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "setup:media": "node scripts/setup-media.mjs",
+    "test:media": "node scripts/test-media.mjs",
+    "setup:studio": "node scripts/setup-studio.mjs",
+    "build:extensions": "cd extensions/swinvibes-issue-builder && directus-extension build",
+    "test:builder": "node scripts/test-builder.mjs",
+    "test:import": "node scripts/test-import.mjs"
+  },
+  "dependencies": {
+    "directus": "^11.17.4",
+    "mysql2": "^3.25.0",
+    "pdf-to-img": "^7.0.2",
+    "sanitize-html": "^2.18.2"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "directus-extension-swinvibes-media",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SWIN VIBES media: per-issue folders, upload signature check, PDF -> flipbook page images",
+  "directus:extension": {
+    "type": "hook",
+    "path": "index.js",
+    "source": "index.js",
+    "host": "^11.0.0"
+  }
+}
