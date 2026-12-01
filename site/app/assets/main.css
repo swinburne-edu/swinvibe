@@ -1,0 +1,33 @@
+/* SWIN VIBES design tokens — taken from the print magazine (see docs/PHUONG_AN_SWINVIBES.md §1.3–1.4) */
+:root {
+  --navy: #213547; --red: #C83447; --ink: #203039; --muted: #64737A; --rule: #D9C9A3; --box: #E9EFEC;
+  --paper: #FAF7F0; --bg: #F4F1EA; --card: #FFFFFF; --focus: #C83447;
+  --font: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --wrap: 1180px; --gutter: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #E7ECEF; --muted: #A9B6BD; --bg: #141B21; --paper: #1B242B; --card: #1F2A32; --box: #26333C; --navy: #E9EEF2; --rule: #4B4436; }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--bg); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--red); color: #fff; padding: 8px 12px; z-index: 50; }
+.skip:focus { left: 8px; }
+
+.kicker { color: var(--red); font-weight: 700; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 6px; }
+.meta { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.deck { color: var(--muted); font-size: 18px; line-height: 1.5; margin: 0 0 20px; }
+h1, h2, h3 { color: var(--navy); line-height: 1.15; margin: 0 0 10px; letter-spacing: -.01em; }
+h1 { font-size: clamp(30px, 5vw, 48px); font-weight: 800; }
+h2 { font-size: clamp(22px, 3vw, 30px); font-weight: 800; }
+.section-title { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1.5px solid var(--rule); padding-bottom: 8px; margin: 40px 0 18px; }
+.section-title h2 { margin: 0; font-size: 20px; text-transform: uppercase; letter-spacing: .06em; }
+.btn { display: inline-flex; gap: 8px; align-items: center; padding: 10px 16px; border-radius: 4px; font-weight: 700; text-decoration: none; border: 2px solid var(--red); background: var(--red); color: #fff; cursor: pointer; font: inherit; font-weight: 700; }
+.btn.ghost { background: transparent; color: var(--red); }
+.grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.empty { padding: 48px 0; color: var(--muted); text-align: center; }

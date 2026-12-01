@@ -1,5 +1,30 @@
 # Tiến độ SWIN VIBES
 
+## Sprint 6 – Site người đọc, kết nối & cache (30/11–01/12/2026) ✅
+
+**Đã làm**
+- **Site Nuxt 4.7 (SSR)** trong `site/` ([README](../site/README.md)): trang chủ số mới nhất, kho các số, mục lục số, trang bài theo khuôn tạp chí, **bản lật trang** (StPageFlip, bàn phím, `#page=N`), chủ đề, tìm kiếm, sitemap.xml, feed.xml (RSS), robots.txt, SEO/OpenGraph/canonical, dark mode, responsive (375px không cuộn ngang).
+- Đọc CMS bằng **token Site Reader chỉ ở server**; rich text lọc sanitize-html; header bảo mật.
+- **Cache 1 giờ + webhook revalidate**: CMS (`swinvibes-workflow/revalidate.js`) gọi `POST /api/revalidate` khi nội dung đã xuất bản thay đổi hoặc bị gỡ.
+- Vá: không ai tạo số ở thẳng trạng thái Xuất bản (bỏ qua kiểm tra); câu trích in hoa được viết hoa đầu mỗi câu khi nhập; công cụ `npm run demo:up/down`.
+
+**Kiểm thử**
+- CMS `npm test`: 31/31. `test:site` (mới): **12/12** — webhook đưa số mới lên trang chủ; mục lục, bài, bản lật trang; XSS bị lọc; bài nháp không lộ (trang/API/tìm kiếm/sitemap); RSS/robots/tìm kiếm; cache thật sự phục vụ bản cũ khi sửa thẳng DB; **sửa trong CMS → site cập nhật sau 1,9 giây**; gỡ bài → 404; token không lộ trong HTML/JS; revalidate sai secret → 401.
+- Hồi quy: `test:access` 20/20, `test:media` 13/13 (thêm test file dùng chung), `test:builder` 8/8, `test:import` 7/7.
+- Đã xem trên trình duyệt (số DEMO tạm, đã gỡ): trang chủ, trang bài (khớp bản in), bản lật trang 2 trang/lần, giao diện điện thoại.
+
+**Lỗi phát hiện & đã sửa**
+1. Revalidate báo "đã xoá" nhưng cache vẫn còn (`prefixStorage().clear()` của Nitro không xoá với driver bộ nhớ) → xoá từng khoá và kiểm tra lại.
+2. **Sự cố dữ liệu (đã khôi phục):** khi dựng số DEMO dùng chung ảnh bìa với Issue 01, hook media chuyển file ảnh bìa (file "lẻ" từ Sprint 1) sang thư mục DEMO; lần dọn DEMO xoá luôn file đó → Issue 01 mất ảnh bìa. Đã khôi phục bằng đúng ảnh gốc trích từ PDF (cùng file seed ban đầu); Issue 01 lại đạt kiểm tra. Đã sửa gốc rễ: hook chỉ chuyển file không được nơi khác tham chiếu (có test hồi quy); script DEMO chỉ xoá file `swinvibes-990-*`.
+3. Tiêu đề tab thiếu "· SWIN VIBES".
+
+**Còn tồn / cần quyết định**
+- Issue 01 vẫn "Đang làm" → site công khai trống cho tới khi anh/chị xuất bản số.
+- Ảnh bìa trên site dùng preset `cover` (cắt dọc từ ảnh ngang) — cân nhắc dùng trang 1 của PDF làm bìa.
+- Node 22.17.1 thấp hơn mức Nuxt khuyến nghị (≥ 22.22.3).
+- Ảnh/PDF tải trực tiếp từ CMS (`/assets`); production nên đặt sau CDN/proxy.
+- Chưa commit/push Sprint 6.
+
 ## Sprint 5 – Nhập Issue 01 từ PDF (30/11/2026) ✅
 
 **Đã làm**

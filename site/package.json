@@ -1,0 +1,18 @@
+{
+  "name": "swinvibes-site",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "SWIN VIBES public reader site (Nuxt 4, SSR) — reads published content from the Directus CMS",
+  "scripts": {
+    "dev": "nuxt dev --port 3000",
+    "build": "nuxt build",
+    "start": "node .output/server/index.mjs",
+    "test": "node --test \"tests/**/*.test.mjs\""
+  },
+  "dependencies": {
+    "nuxt": "^4.7.0",
+    "page-flip": "^2.0.7",
+    "sanitize-html": "^2.18.2"
+  }
+}

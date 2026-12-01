@@ -8,13 +8,14 @@ import { createError } from '@directus/errors';
 import { ROLES, BLOCKS } from '../../scripts/lib/roles.mjs';
 import { checkTransition, staffCanEditArticle, slugify, extractText, readingMinutes } from './lib.js';
 import { issueReadiness } from './readiness-loader.js';
+import { createRevalidator } from './revalidate.js';
 
 const WorkflowError = createError('SV_WORKFLOW_INVALID', (e) => e.message, 400);
 const WorkflowForbidden = createError('SV_WORKFLOW_FORBIDDEN', (e) => e.message, 403);
 
 const ARTICLE_JUNCTIONS = ['articles_content', 'articles_categories', 'articles_tags', 'articles_contributors'];
 
-export default ({ filter, action, schedule }, { services, database, getSchema, logger }) => {
+export default ({ filter, action, schedule }, { services, database, getSchema, logger, env }) => {
   const { ItemsService, NotificationsService } = services;
   const roleNameCache = new Map();
   // `${collection}:${id}:${targetStatus}` -> row before a *validated* status change.
@@ -174,8 +175,8 @@ export default ({ filter, action, schedule }, { services, database, getSchema, l
   });
 
   filter('issues.items.create', async (payload, meta, { accountability, database: db }) => {
-    const { level } = await levelOf(accountability, db);
-    if (level === 'staff' && payload.status && !['planning', 'in_production'].includes(payload.status)) {
+    // Every person (Admin included) must go through the pre-publish checklist: new issues start in planning/in_production.
+    if (accountability && payload.status && !['planning', 'in_production'].includes(payload.status)) {
       throw new WorkflowForbidden({ message: 'Số báo mới chỉ được tạo ở trạng thái Lên kế hoạch / Đang làm.' });
     }
     if (!payload.slug && payload.number && payload.month_label) {
@@ -251,6 +252,19 @@ export default ({ filter, action, schedule }, { services, database, getSchema, l
     }
     return payload;
   });
+
+  // ------------------------------------------------------------ public site cache revalidation (spec 6.3)
+  const revalidator = createRevalidator({ env, logger, database });
+  for (const ev of ['items.update', 'items.delete']) {
+    filter(ev, async (input, meta) => {
+      const keys = ev === 'items.delete' ? input : meta.keys;
+      await revalidator.remember(meta.collection, Array.isArray(keys) ? keys : []).catch(() => {});
+      return input;
+    });
+  }
+  action('items.create', ({ key, collection }) => revalidator.changed(collection, [key]));
+  action('items.update', ({ keys, collection }) => revalidator.changed(collection, keys ?? []));
+  action('items.delete', ({ keys, payload, collection }) => revalidator.changed(collection, keys ?? payload ?? []));
 
   // ------------------------------------------------------------ scheduled publishing (every minute)
   schedule('* * * * *', async () => {

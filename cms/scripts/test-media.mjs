@@ -166,6 +166,22 @@ try {
     await denied(upload(as.designer, Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'), `x-${tag}.svg`, 'image/svg+xml'), [400, 403, 415]);
   });
 
+  await step('File đang được nơi khác dùng → KHÔNG bị chuyển vào thư mục số (xoá thư mục số không mất file dùng chung)', async () => {
+    const jpg = await sharp({ create: { width: 200, height: 200, channels: 3, background: '#213547' } }).jpeg().toBuffer();
+    const shared = await upload(as.designer, jpg, `shared-${tag}.jpg`, 'image/jpeg');
+    uploaded.push(shared.id);
+    const loneArticle = await admin('POST', '/items/articles', { title: `Shared ref ${tag}`, hero_image: shared.id }); // no issue → stays loose
+    try {
+      await as.designer('PATCH', `/items/issues/${issue.id}`, { cover_image: shared.id });
+      await new Promise((r) => setTimeout(r, 1500));
+      const f = await admin('GET', `/files/${shared.id}?fields=folder`);
+      ok(f.folder === null, `shared file was moved into ${f.folder}`);
+    } finally {
+      await admin('PATCH', `/items/issues/${issue.id}`, { cover_image: null });
+      await admin('DELETE', `/items/articles/${loneArticle.id}`);
+    }
+  });
+
   await step('Ảnh bìa gắn vào số → chuyển vào thư mục "Ảnh" của số', async () => {
     const jpg = await sharp({ create: { width: 1240, height: 1754, channels: 3, background: '#c83447' } }).jpeg().toBuffer();
     const cover = await upload(as.designer, jpg, `cover-${tag}.jpg`, 'image/jpeg');

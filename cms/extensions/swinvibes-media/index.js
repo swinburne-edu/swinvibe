@@ -65,10 +65,30 @@ export default ({ filter, action }, { services, database, getSchema, logger, env
     return out;
   }
 
+  // Every place a file can be referenced from. A file is only filed into an issue folder when the item
+  // that was just saved is its ONLY reference — shared files (e.g. reused covers) are never moved, so
+  // cleaning up one issue's folder can never delete another issue's media.
+  const FILE_REFS = [
+    ['issues', ['cover_image', 'pdf_file', 'og_image']], ['articles', ['hero_image', 'og_image']], ['pages', ['og_image']],
+    ['settings', ['logo', 'default_og_image']], ['contributors', ['avatar']], ['block_image', ['file']], ['block_gallery_files', ['directus_files_id']],
+  ];
+  async function referenceCount(fileId) {
+    let n = 0;
+    for (const [table, cols] of FILE_REFS) {
+      const row = await database(table).where((q) => { for (const c of cols) q.orWhere(c, fileId); }).count({ n: '*' }).first();
+      n += Number(row?.n ?? 0);
+      if (n > 1) break;
+    }
+    return n;
+  }
+
   async function moveIfLoose(fileIds, folderId) {
-    const ids = fileIds.filter(Boolean);
+    const ids = [...new Set(fileIds.filter(Boolean))];
     if (!ids.length || !folderId) return;
-    await database('directus_files').whereIn('id', ids).whereNull('folder').update({ folder: folderId });
+    for (const id of ids) {
+      if ((await referenceCount(id)) > 1) continue; // shared file: leave where it is
+      await database('directus_files').where({ id }).whereNull('folder').update({ folder: folderId });
+    }
   }
 
   // ------------------------------------------------------------ upload signature check

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { parsePage, splitCallout, toLines, toParagraphs, nearestTone } from '../extensions/swinvibes-api/pdf-import/parse.js';
+import { parsePage, splitCallout, toLines, toParagraphs, nearestTone, sentenceCase } from '../extensions/swinvibes-api/pdf-import/parse.js';
 
 const B = 'bold', R = 'reg';
 const t = (x, y, size, str, font = R) => ({ x, y, size, str, font });
@@ -86,6 +86,7 @@ test('helpers: splitCallout, toLines gutter, toParagraphs, nearestTone', () => {
   assert.deepEqual(toParagraphs([{ y: 10, size: 9, text: 'a' }, { y: 25, size: 9, text: 'b' }, { y: 60, size: 9, text: 'c' }]), ['a b', 'c']);
   assert.equal(nearestTone([241, 238, 246]), 'lavender');
   assert.equal(nearestTone([255, 255, 255]), 'cream');
+  assert.equal(sentenceCase('NETWORKING IS NOT ONLY ABOUT CONTACTS. IT IS ABOUT CURIOSITY.'), 'Networking is not only about contacts. It is about curiosity.');
 });
 
 const SAMPLE = process.env.SV_SAMPLE_PDF;

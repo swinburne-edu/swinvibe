@@ -184,7 +184,7 @@ export function parsePage(page) {
       const text = clean(boxed.map((l) => l.text).join(' '));
       const { label, text: rest } = isUpper(text) ? { label: null } : splitCallout(text);
       if (label) blocks.push({ collection: 'block_callout', item: { label, text: rest, style: /TOOLKIT|PRACTICE|MINDSET/.test(label) ? 'toolkit' : 'box' } });
-      else blocks.push({ collection: 'block_pull_quote', item: { text: isUpper(text) ? text.charAt(0) + text.slice(1).toLowerCase() : text } });
+      else blocks.push({ collection: 'block_pull_quote', item: { text: isUpper(text) ? sentenceCase(text) : text } });
     }
   }
 
@@ -206,6 +206,11 @@ export function parsePage(page) {
     hero_caption: layout === 'two_photo' ? null : (captionLines.map((l) => l.text).join(' ') || null),
     blocks,
   };
+}
+
+/** "ALL CAPS. SECOND SENTENCE" → "All caps. Second sentence" */
+export function sentenceCase(text) {
+  return text.toLowerCase().replace(/(^\s*|[.!?]\s+)([a-zà-ỹ])/g, (m, pre, ch) => pre + ch.toUpperCase());
 }
 
 /** Pick the closest SWIN VIBES background tone for an RGB sample. */

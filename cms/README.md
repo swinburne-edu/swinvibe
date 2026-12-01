@@ -35,6 +35,8 @@ npm run test:access -- --remove-users      # xoá các user test sv-*@example.co
 npm run test:media                         # test media & flipbook (cần user test từ test:access)
 npm run test:builder                       # test endpoint kiểm tra / sắp trang / preview
 npm run test:import                        # test "Nhập từ PDF" (PDF tổng hợp 3 trang)
+npm run test:site                          # end-to-end CMS → site Nuxt (cần site chạy ở :3000, xem ../site/README.md)
+npm run demo:up / demo:down                # số 990 "DEMO" (chép Issue 01) để xem giao diện site, rồi gỡ
 $env:SV_SAMPLE_PDF="C:\path\SWIN_VIBES.pdf"; npm test   # thêm test phân tích trên PDF thật
 ```
 
@@ -87,6 +89,13 @@ Nút **Nhập từ PDF** trong module Dựng số báo (hoặc `POST /swinvibes/
 - Tạo bài **Nháp** bằng quyền của người bấm (kiểm tra quyền tạo bài trước khi upload ảnh). Ảnh vào `Số NN / Ảnh`, có mô tả (alt) tự sinh từ chú thích/tiêu đề — biên tập viên nên rà lại.
 - `mode: "empty"` (mặc định) bỏ qua trang đã có bài; `mode: "replace"` chỉ thay bài **Nháp**, không đụng bài đã gửi/duyệt; `dryRun: true` chỉ xem kế hoạch.
 - Ghi chú hiệu đính cuối PDF (proofing note) không nhập, chỉ báo trong cảnh báo.
+
+## Kết nối site & cache (Sprint 6)
+
+- Site người đọc: [../site/README.md](../site/README.md).
+- `swinvibes-workflow/revalidate.js`: khi nội dung **đã xuất bản** (bài, số, trang tĩnh, khối của bài đã xuất bản) hoặc cấu hình site/chủ đề thay đổi — kể cả **gỡ** một mục đang xuất bản — gọi `POST SITE_REVALIDATE_URL` với header `x-revalidate-secret: SITE_REVALIDATE_SECRET`. Gom nhiều thay đổi trong 1,5 giây thành 1 lần gọi. Sửa bài nháp không gọi.
+- Không ai (kể cả Admin) tạo được số báo ở thẳng trạng thái Sẵn sàng/Xuất bản — bắt buộc qua kiểm tra trước xuất bản.
+- Hook media chỉ chuyển file "lẻ" vào thư mục số khi file đó **không được nơi nào khác dùng** (tránh xoá nhầm media dùng chung khi dọn thư mục một số).
 
 Production: đặt `SV_ENFORCE_TFA=true` rồi chạy lại `npm run setup:access` để bắt buộc 2FA cho Tổng biên tập.
 

@@ -19,7 +19,10 @@
     "setup:studio": "node scripts/setup-studio.mjs",
     "build:extensions": "cd extensions/swinvibes-issue-builder && directus-extension build",
     "test:builder": "node scripts/test-builder.mjs",
-    "test:import": "node scripts/test-import.mjs"
+    "test:import": "node scripts/test-import.mjs",
+    "test:site": "node scripts/test-site.mjs",
+    "demo:up": "node scripts/demo-issue.mjs up",
+    "demo:down": "node scripts/demo-issue.mjs down"
   },
   "dependencies": {
     "directus": "^11.17.4",
