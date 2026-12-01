@@ -17,6 +17,7 @@ export default ({ filter, action }, { services, database, getSchema, logger, env
   const { FilesService, AssetsService, FoldersService } = services;
   const scale = Number(env.FLIPBOOK_SCALE ?? 2.78);
   const maxPages = Number(env.FLIPBOOK_MAX_PAGES ?? 120);
+  const maxImageBytes = Number(env.MAX_IMAGE_UPLOAD_MB ?? 10) * 1024 * 1024;
   const running = new Set();
   const rerun = new Set();
   const pendingPdf = new Map(); // String(issueId) -> reason (filter keys may be numbers, action keys strings)
@@ -107,11 +108,18 @@ export default ({ filter, action }, { services, database, getSchema, logger, env
 
   action('files.upload', async ({ payload, key }, { schema }) => {
     try {
-      const file = await database('directus_files').where({ id: key }).first('type', 'filename_download');
+      const file = await database('directus_files').where({ id: key }).first('type', 'filename_download', 'filesize');
       if (!file) return;
-      const head = await readHead(key, schema ?? (await getSchema()));
+      const s = schema ?? (await getSchema());
+      // images have a tighter limit than the global FILES_MAX_UPLOAD_SIZE (which is sized for PDFs)
+      if (String(file.type).startsWith('image/') && Number(file.filesize) > maxImageBytes) {
+        await new FilesService({ schema: s, knex: database }).deleteOne(key);
+        logger.warn(`[swinvibes] deleted oversized image ${key} (${file.filename_download}): ${file.filesize} bytes > ${maxImageBytes}`);
+        return;
+      }
+      const head = await readHead(key, s);
       if (isSpoofed(file.type, head)) {
-        await new FilesService({ schema: schema ?? (await getSchema()), knex: database }).deleteOne(key);
+        await new FilesService({ schema: s, knex: database }).deleteOne(key);
         logger.warn(`[swinvibes] deleted spoofed upload ${key} (${file.filename_download}): declared ${file.type}`);
       }
     } catch (e) {

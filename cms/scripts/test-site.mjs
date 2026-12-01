@@ -91,13 +91,19 @@ try {
     ok(r.headers.get('x-content-type-options') === 'nosniff', 'security header missing');
   });
 
-  await step('Bản lật trang: dữ liệu 2 trang ảnh, ảnh tải được công khai', async () => {
+  await step('Bản lật trang: 2 trang ảnh; ảnh đi qua proxy /assets của site, CMS không lộ ra ngoài', async () => {
     const r = await page(`/so/${issue.slug}/flipbook`);
     ok(r.status === 200 && r.html.includes('Bản lật trang'), `status ${r.status}`);
     const data = await (await fetch(`${SITE}/api/issues/${issue.slug}`)).json();
     ok(data.issue.flipbook_pages.length === 2, 'pages');
-    const img = await fetch(`${base}/assets/${data.issue.flipbook_pages[0].image}`);
-    ok(img.status === 200 && img.headers.get('content-type').includes('webp'), `asset ${img.status}`);
+    const id = data.issue.flipbook_pages[0].image;
+    const img = await fetch(`${SITE}/assets/${id}`);
+    ok(img.status === 200 && img.headers.get('content-type').includes('webp'), `site asset ${img.status}`);
+    ok((await fetch(`${SITE}/assets/${id}?key=card`)).status === 200, 'preset via site');
+    ok((await fetch(`${SITE}/assets/${id}?key=evil`)).status === 400, 'unknown preset accepted');
+    ok((await fetch(`${SITE}/assets/00000000-0000-0000-0000-000000000000`)).status === 404, 'missing file not 404');
+    ok((await fetch(`${base}/assets/${id}`)).status === 403, 'CMS serves assets anonymously');
+    ok(!r.html.includes(base), 'page links to the CMS origin');
   });
 
   await step('Bài nháp không lộ: trang 404, API 404, không có trong tìm kiếm/sitemap', async () => {

@@ -1,5 +1,26 @@
 # Tiến độ SWIN VIBES
 
+## Sprint 7 – Bảo mật, sao lưu, triển khai, bàn giao (01/12/2026) ✅
+
+**Đã làm**
+- **Bảo mật CMS** (`setup:security`): mật khẩu ≥ 12 ký tự (chữ + số/ký hiệu), khoá tài khoản khi sai **quá 5 lần**, tắt tự đăng ký, 2FA cho Administrator + Tổng biên tập khi `SV_ENFORCE_TFA=true`; ảnh tối đa 10 MB.
+- **Vá lỗ hổng phát hiện khi rà soát:** vai trò Public đọc được `directus_files` ⇒ khách liệt kê được mọi file và **tải được PDF của Issue 01 chưa xuất bản** (đã kiểm chứng). Đã bỏ toàn bộ quyền Public; site phục vụ ảnh/PDF qua proxy `/assets/:id` bằng token phía server, chỉ nhận UUID + preset hợp lệ.
+- **Sao lưu & khôi phục** không Docker: `backup` (mysqldump gzip + uploads tar.gz + snapshot + manifest checksum/số dòng, giữ 14 bản), `restore` (mặc định vào DB kiểm tra riêng; ghi đè thật cần `--into-live --yes`, giữ lại uploads cũ).
+- **Triển khai không Docker**: [TRIEN_KHAI.md](TRIEN_KHAI.md) (Ubuntu + Node 24 + PM2 + Nginx + MySQL + certbot + cron), `deploy/ecosystem.config.cjs`, `deploy/nginx/swinvibes.conf`, `cms/.env.production.example`, `site/.env.production.example`.
+- **`check:prod`**: 24 mục kiểm tra sẵn sàng production.
+- **Hướng dẫn biên tập viên** có 8 ảnh chụp thật: [HUONG_DAN_BIEN_TAP.md](HUONG_DAN_BIEN_TAP.md).
+
+**Kiểm thử**
+- Unit 31/31 (gồm phân tích PDF thật). Tích hợp: access 20/20, media **14/14** (thêm: CMS không công khai, ảnh > 10 MB bị xoá), builder 8/8, import 7/7, site **12/12** (thêm: ảnh qua proxy, preset lạ 400, file không tồn tại 404, CMS trả 403 cho khách, trang không trỏ tới CMS), **security 6/6** (mới), **backup 6/6** (mới: khôi phục khớp 12 bảng + 102 file, chặn ghi đè DB thật, phát hiện checksum sai).
+- Nginx: `nginx -t` **đạt** (Nginx 1.30 của Laragon, chứng chỉ tự ký tạm, cổng test). PM2: file cấu hình nạp được.
+- `check:prod` trên máy dev: 14/24 đạt — 10 mục chưa đạt đều là cấu hình dev (http, root, user test, 2FA tắt…), sẽ đạt khi điền theo `.env.production.example`.
+
+**Chưa kiểm chứng / còn tồn**
+- Chưa chạy thử trên máy chủ Linux thật (PM2, Nginx, certbot, cron) — máy dev là Windows, không có Docker theo yêu cầu.
+- 2FA mới cấu hình và kiểm tra trạng thái policy, chưa thử đăng nhập bằng mã OTP.
+- Sao lưu đang nằm cùng máy (`backups/`) — production cần chép sang nơi khác.
+- Khoá tài khoản xảy ra ở **lần sai thứ 6** (hành vi của Directus với `auth_login_attempts=5`).
+
 ## Sprint 6 – Site người đọc, kết nối & cache (30/11–01/12/2026) ✅
 
 **Đã làm**

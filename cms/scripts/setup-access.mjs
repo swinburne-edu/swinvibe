@@ -151,10 +151,12 @@ for (const [name, build] of Object.entries(sets)) {
   summary.push(`${name}: ${perms.length} permissions`);
 }
 
-// Public: only assets (images/PDF) so browsers can load /assets/:id. Content is read via the Site Reader token.
+// Public: NOTHING. Granting directus_files read would also let anyone list every file (incl. PDFs/images of
+// unpublished issues) via GET /files. Browsers get images/PDFs through the Nuxt site's /assets proxy, which
+// uses the server-only Site Reader token. CMS users load assets with their own session.
 const publicPolicy = await findOne('policies', { name: '$t:public_label' });
-await rebuildPermissions(publicPolicy.id, [p('directus_files', 'read')]);
-summary.push('Public: directus_files read');
+await rebuildPermissions(publicPolicy.id, []);
+summary.push('Public: no permissions (assets served via site proxy)');
 
 // Site Reader service user with a static token (stored in .env, never committed)
 const readerRole = await findOne('roles', { name: ROLES.SITE_READER });

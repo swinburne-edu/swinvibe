@@ -1,6 +1,11 @@
-/** URL of a Directus file, optionally through a named preset (thumb, card, content, hero, cover, og). */
+/**
+ * Absolute URL of a CMS file, optionally through a named preset (thumb, card, content, hero, cover, og).
+ * Defaults to this site's own /assets proxy (server/routes/assets/[id].get.ts) — the CMS is not public.
+ * Set NUXT_PUBLIC_ASSETS_BASE only to point at a CDN in front of that proxy.
+ */
 export function useAsset() {
-  const base = useRuntimeConfig().public.assetsBase.replace(/\/$/, '');
+  const c = useRuntimeConfig().public;
+  const base = (c.assetsBase || c.siteUrl).replace(/\/$/, '');
   return (file: any, preset?: string) => {
     const id = file && typeof file === 'object' ? file.id : file;
     if (!id) return '';

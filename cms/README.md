@@ -97,6 +97,22 @@ Nút **Nhập từ PDF** trong module Dựng số báo (hoặc `POST /swinvibes/
 - Không ai (kể cả Admin) tạo được số báo ở thẳng trạng thái Sẵn sàng/Xuất bản — bắt buộc qua kiểm tra trước xuất bản.
 - Hook media chỉ chuyển file "lẻ" vào thư mục số khi file đó **không được nơi nào khác dùng** (tránh xoá nhầm media dùng chung khi dọn thư mục một số).
 
+## Bảo mật, sao lưu, triển khai (Sprint 7)
+
+```powershell
+npm run setup:security      # mật khẩu ≥ 12 ký tự (chữ + số/ký hiệu), khoá khi sai quá 5 lần, tắt tự đăng ký, 2FA theo SV_ENFORCE_TFA
+npm run backup              # backups/<thời điểm>/: db.sql.gz, uploads.tar.gz, snapshot.yaml, manifest.json (checksum, số dòng)
+npm run restore -- <tên>    # mặc định khôi phục vào DB "<DB>_restore_check" (an toàn); ghi đè thật: --into-live --yes
+npm run check:prod          # danh sách kiểm tra sẵn sàng production (thoát mã 1 nếu còn mục chưa đạt)
+npm run test:security       # mật khẩu, khoá tài khoản, tự đăng ký, khách không đọc được gì
+npm run test:backup         # diễn tập: sao lưu → khôi phục vào DB tạm → so khớp → dọn
+```
+
+- **Public không còn quyền nào trên CMS** (trước đây đọc được `directus_files` ⇒ ai cũng liệt kê được file và tải PDF của số chưa xuất bản). Ảnh/PDF cho người đọc đi qua proxy `/assets/:id` của site (token phía server, chỉ nhận preset hợp lệ).
+- Ảnh tối đa `MAX_IMAGE_UPLOAD_MB` (10), PDF theo `FILES_MAX_UPLOAD_SIZE` (50mb).
+- Triển khai không Docker (PM2 + Nginx + MySQL): [../docs/TRIEN_KHAI.md](../docs/TRIEN_KHAI.md), cấu hình mẫu `.env.production.example`, `../deploy/`.
+- Hướng dẫn cho biên tập viên: [../docs/HUONG_DAN_BIEN_TAP.md](../docs/HUONG_DAN_BIEN_TAP.md).
+
 Production: đặt `SV_ENFORCE_TFA=true` rồi chạy lại `npm run setup:access` để bắt buộc 2FA cho Tổng biên tập.
 
 Hoặc dựng schema từ snapshot đã lưu: `npm run schema:apply` rồi `npm run setup:schema` (để thêm index tổng hợp/FULLTEXT mà snapshot không chứa).

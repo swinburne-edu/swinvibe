@@ -9,8 +9,9 @@ if (!env.TEST_USER_PASSWORD) {
   console.error('Missing TEST_USER_PASSWORD — run `npm run test:access` first to create test users.');
   process.exit(1);
 }
+const designerToken = await login(base, 'sv-designer@example.com', env.TEST_USER_PASSWORD);
 const as = {
-  designer: client(base, await login(base, 'sv-designer@example.com', env.TEST_USER_PASSWORD)),
+  designer: client(base, designerToken),
   editor: client(base, await login(base, 'sv-editor@example.com', env.TEST_USER_PASSWORD)),
   public: client(base, null),
 };
@@ -83,13 +84,27 @@ try {
     ok(p.folder === folders.PDF, `pdf folder ${p.folder}`);
   });
 
-  await step('Trình duyệt tải được ảnh trang qua /assets; preset "thumb" được, biến đổi tuỳ ý bị chặn', async () => {
-    const r = await rawAsset(firstPages[0].image);
+  await step('CMS không công khai: khách bị chặn /assets và /files; người dùng CMS tải được preset, biến đổi tuỳ ý bị chặn', async () => {
+    const anon = await rawAsset(firstPages[0].image);
+    ok(anon.status === 403, `anonymous asset → ${anon.status}`);
+    const list = await fetch(`${base}/files?limit=1`);
+    ok(list.status === 403, `anonymous file listing → ${list.status}`);
+    const auth = { headers: { Authorization: `Bearer ${designerToken}` } };
+    const r = await fetch(`${base}/assets/${firstPages[0].image}`, auth);
     ok(r.status === 200 && r.headers.get('content-type')?.includes('webp'), `${r.status} ${r.headers.get('content-type')}`);
-    const t = await rawAsset(firstPages[0].image, '?key=thumb');
+    const t = await fetch(`${base}/assets/${firstPages[0].image}?key=thumb`, auth);
     ok(t.status === 200, `preset ${t.status}`);
-    const x = await rawAsset(firstPages[0].image, '?width=123');
+    const x = await fetch(`${base}/assets/${firstPages[0].image}?width=123`, auth);
     ok(x.status >= 400, `arbitrary transform returned ${x.status}`);
+  });
+
+  await step('Ảnh lớn hơn 10 MB bị xoá tự động (PDF vẫn theo giới hạn chung)', async () => {
+    const noise = Buffer.alloc(2100 * 2100 * 3);
+    for (let i = 0; i < noise.length; i++) noise[i] = (i * 2654435761) >>> 24;
+    const big = await sharp(noise, { raw: { width: 2100, height: 2100, channels: 3 } }).png({ compressionLevel: 0 }).toBuffer();
+    ok(big.length > 10 * 1024 * 1024, `fixture only ${big.length} bytes`);
+    const f = await upload(as.designer, big, `big-${tag}.png`, 'image/png');
+    await eventually(() => fileGone(f.id), 15000);
   });
 
   await step('Biên tập viên không ghi được trường hệ thống flipbook (bị bỏ qua)', async () => {

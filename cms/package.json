@@ -22,7 +22,13 @@
     "test:import": "node scripts/test-import.mjs",
     "test:site": "node scripts/test-site.mjs",
     "demo:up": "node scripts/demo-issue.mjs up",
-    "demo:down": "node scripts/demo-issue.mjs down"
+    "demo:down": "node scripts/demo-issue.mjs down",
+    "setup:security": "node scripts/setup-security.mjs",
+    "test:security": "node scripts/test-security.mjs",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs",
+    "test:backup": "node scripts/test-backup.mjs",
+    "check:prod": "node scripts/check-prod.mjs"
   },
   "dependencies": {
     "directus": "^11.17.4",

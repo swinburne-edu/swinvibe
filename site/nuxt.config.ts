@@ -11,7 +11,7 @@ export default defineNuxtConfig({
     directusToken: '', //                    NUXT_DIRECTUS_TOKEN (server only — never exposed to the browser)
     revalidateSecret: '', //                 NUXT_REVALIDATE_SECRET
     public: {
-      assetsBase: 'http://localhost:8055', // NUXT_PUBLIC_ASSETS_BASE
+      assetsBase: '', //                     NUXT_PUBLIC_ASSETS_BASE (empty = this site's /assets proxy; or a CDN in front of it)
       siteUrl: 'http://localhost:3000', //    NUXT_PUBLIC_SITE_URL
       siteName: 'SWIN VIBES',
     },
